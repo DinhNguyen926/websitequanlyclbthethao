@@ -1,0 +1,64 @@
+@model SportsClubMVC.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="auth-shell">
+  <div class="auth-card row g-0">
+    <div class="col-lg-5">
+      <section class="auth-hero h-100 d-flex flex-column justify-content-center">
+        <span class="hero-kicker"><i class="bi bi-box-arrow-in-right"></i> Member / Admin Access</span>
+        <h1 class="hero-title" style="font-size:2.25rem;">Đăng nhập để vào hệ thống quản lý trung tâm thể thao.</h1>
+        <p class="hero-subtitle">Truy cập giao diện người dùng theo phong cách fitness hiện đại hoặc khu quản trị dành cho Admin với dashboard và bảng dữ liệu trực quan.</p>
+
+        <div class="auth-list">
+          <div class="auth-list-item"><i class="bi bi-check2-circle"></i><span>Theme xanh trắng chuyên nghiệp, nhìn sạch và dễ đọc.</span></div>
+          <div class="auth-list-item"><i class="bi bi-check2-circle"></i><span>Luồng đăng ký sự kiện và lớp tập được tách rõ ràng.</span></div>
+          <div class="auth-list-item"><i class="bi bi-check2-circle"></i><span>Admin có khu dashboard riêng để vận hành hệ thống.</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="form-pane">
+        <div class="mb-4">
+          <h2 class="mb-1">Đăng nhập</h2>
+          <div class="text-muted">Nhập tên đăng nhập hoặc email và mật khẩu để tiếp tục.</div>
+        </div>
+
+        <form asp-action="Login" method="post">
+          @Html.AntiForgeryToken()
+
+          <div class="mb-3">
+            <label asp-for="UserNameOrEmail" class="form-label"></label>
+            <input asp-for="UserNameOrEmail" class="form-control" placeholder="Ví dụ: member01 hoặc email@domain.com" />
+            <span asp-validation-for="UserNameOrEmail" class="text-danger small"></span>
+          </div>
+
+          <div class="mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" placeholder="Nhập mật khẩu" />
+            <span asp-validation-for="Password" class="text-danger small"></span>
+          </div>
+
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div class="form-check m-0">
+              <input asp-for="RememberMe" class="form-check-input" />
+              <label asp-for="RememberMe" class="form-check-label"></label>
+            </div>
+            <div class="text-muted small">Demo: <strong>admin</strong> / <strong>Admin@123</strong></div>
+          </div>
+
+          <div class="d-grid gap-2 d-md-flex">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập</button>
+            <a class="btn btn-ghost" asp-action="Register">Chưa có tài khoản? Đăng ký</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+@section Scripts{
+  <partial name="_ValidationScriptsPartial" />
+}

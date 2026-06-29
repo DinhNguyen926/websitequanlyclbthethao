@@ -1,0 +1,149 @@
+@using SportsClubMVC.Models
+@{
+    ViewData["Title"] = "Trang chủ";
+    var upcomingEvents = ViewBag.UpcomingEvents as List<ClubEvent> ?? new();
+    var activeClasses = ViewBag.ActiveClasses as List<TrainingClass> ?? new();
+}
+
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div>
+      <div class="section-kicker"><i class="bi bi-trophy"></i> Website quản lý CLB thể thao</div>
+      <h1 class="hero-title">Câu lạc bộ thể thao – Đăng ký sự kiện và lớp tập dễ dàng, nhanh chóng.</h1>
+      <p class="hero-subtitle">Hệ thống gồm 2 vai trò chính: <strong>Admin</strong> và <strong>Member</strong>. Admin quản lý dữ liệu và theo dõi thống kê. Member đăng ký sự kiện và lớp tập theo đúng ràng buộc nghiệp vụ.</p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" asp-controller="Events" asp-action="Index" asp-route-filter="upcoming"><i class="bi bi-calendar-event me-1"></i>Sự kiện sắp diễn ra</a>
+        <a class="btn btn-ghost btn-lg" asp-controller="Classes" asp-action="Index"><i class="bi bi-collection-play me-1"></i>Lớp tập</a>
+      </div>
+
+      <div class="stats-ribbon">
+        <div class="ribbon-card primary">
+          <span class="label">Vai trò</span>
+          <span class="value">Admin / Member</span>
+          <span class="hint">Phân quyền đầy đủ</span>
+        </div>
+        <div class="ribbon-card cyan">
+          <span class="label">Dữ liệu mẫu</span>
+          <span class="value">50 / 20</span>
+          <span class="hint">Thành viên / Sự kiện</span>
+        </div>
+        <div class="ribbon-card green">
+          <span class="label">Nghiệp vụ</span>
+          <span class="value">Đăng ký / Hủy</span>
+          <span class="hint">Có ràng buộc 1 ngày</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <img src="~/images/home/club-hero.png" alt="Sports Club" class="img-fluid rounded-4 shadow" />
+    </div>
+  </div>
+</section>
+
+@if (upcomingEvents.Any())
+{
+<section class="container py-5">
+  <div class="section-header mb-4">
+    <span class="section-kicker"><i class="bi bi-calendar-event"></i> Hoạt động sắp tới</span>
+    <h2 class="mt-2">Sự kiện sắp diễn ra</h2>
+    <p class="text-muted">Đăng ký tham gia các hoạt động thể thao hấp dẫn của câu lạc bộ.</p>
+  </div>
+  <div class="row g-4">
+    @foreach (var evt in upcomingEvents)
+    {
+      <div class="col-md-4">
+        <div class="card h-100 card-hover">
+          <img src="@(!string.IsNullOrWhiteSpace(evt.ImageUrl) ? evt.ImageUrl : "/images/events/event01.png")"
+               class="card-img-top" alt="@evt.Name" style="height:180px;object-fit:cover;">
+          <div class="card-body">
+            <h5 class="card-title">@evt.Name</h5>
+            <p class="card-text text-muted small">
+              <i class="bi bi-calendar3 me-1"></i>@evt.EventDate.ToString("dd/MM/yyyy")
+              &nbsp;<i class="bi bi-clock me-1"></i>@evt.StartTime.ToString(@"hh\:mm")
+            </p>
+            <p class="card-text text-muted small"><i class="bi bi-geo-alt me-1"></i>@evt.Location</p>
+          </div>
+          <div class="card-footer bg-transparent">
+            <a class="btn btn-primary btn-sm w-100" asp-controller="Events" asp-action="Details" asp-route-id="@evt.EventId">Xem chi tiết &amp; Đăng ký</a>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+  <div class="text-center mt-4">
+    <a class="btn btn-outline-primary" asp-controller="Events" asp-action="Index" asp-route-filter="upcoming">Xem tất cả sự kiện <i class="bi bi-arrow-right ms-1"></i></a>
+  </div>
+</section>
+}
+
+@if (activeClasses.Any())
+{
+<section class="container py-5">
+  <div class="section-header mb-4">
+    <span class="section-kicker"><i class="bi bi-collection-play"></i> Lịch tập luyện</span>
+    <h2 class="mt-2">Lớp tập đang hoạt động</h2>
+    <p class="text-muted">Đăng ký lớp tập phù hợp với lịch trình của bạn.</p>
+  </div>
+  <div class="row g-4">
+    @foreach (var cls in activeClasses)
+    {
+      <div class="col-md-4">
+        <div class="card h-100 card-hover">
+          <div class="card-body">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="brand-badge small"><i class="bi bi-person-check"></i></span>
+              <span class="badge bg-success">Đang hoạt động</span>
+            </div>
+            <h5 class="card-title">@cls.Name</h5>
+            <p class="card-text text-muted small">
+              <i class="bi bi-calendar-week me-1"></i>@cls.DayOfWeek
+              &nbsp;<i class="bi bi-clock me-1"></i>@cls.StartTime.ToString(@"hh\:mm") (@cls.DurationMinutes phút)
+            </p>
+            @if (cls.Coach != null)
+            {
+              <p class="card-text text-muted small"><i class="bi bi-person-badge me-1"></i>HLV: @cls.Coach.FullName</p>
+            }
+            <p class="card-text text-muted small"><i class="bi bi-people me-1"></i>Sức chứa: @cls.Capacity người</p>
+          </div>
+          <div class="card-footer bg-transparent">
+            <a class="btn btn-outline-primary btn-sm w-100" asp-controller="Classes" asp-action="Details" asp-route-id="@cls.ClassId">Xem chi tiết &amp; Đăng ký</a>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+  <div class="text-center mt-4">
+    <a class="btn btn-outline-primary" asp-controller="Classes" asp-action="Index">Xem tất cả lớp tập <i class="bi bi-arrow-right ms-1"></i></a>
+  </div>
+</section>
+}
+
+<section class="container py-5">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="surface-card p-4 h-100 text-center">
+        <div class="mb-3" style="font-size:2.5rem;"><i class="bi bi-person-plus text-primary"></i></div>
+        <h5>Đăng ký thành viên</h5>
+        <p class="text-muted small">Tạo tài khoản Member để tham gia sự kiện và đăng ký lớp tập của câu lạc bộ.</p>
+        <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Đăng ký ngay</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="surface-card p-4 h-100 text-center">
+        <div class="mb-3" style="font-size:2.5rem;"><i class="bi bi-calendar-check text-success"></i></div>
+        <h5>Đăng ký sự kiện</h5>
+        <p class="text-muted small">Xem danh sách sự kiện, đăng ký tham gia và quản lý lịch cá nhân dễ dàng.</p>
+        <a class="btn btn-success btn-sm" asp-controller="Events" asp-action="Index">Xem sự kiện</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="surface-card p-4 h-100 text-center">
+        <div class="mb-3" style="font-size:2.5rem;"><i class="bi bi-speedometer2 text-warning"></i></div>
+        <h5>Quản trị Admin</h5>
+        <p class="text-muted small">Admin quản lý toàn bộ thành viên, sự kiện, lớp tập và xem thống kê hệ thống.</p>
+        <a class="btn btn-warning btn-sm" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+      </div>
+    </div>
+  </div>
+</section>

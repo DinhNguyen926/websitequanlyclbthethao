@@ -1,0 +1,27 @@
+@model SportsClubMVC.Models.TrainingClass
+@{
+    ViewData["Title"] = "Xóa lớp";
+}
+
+<div class="panel admin-form-card">
+<h3 class="mb-3">Xóa lớp tập</h3>
+<p class="admin-form-intro">Biểu mẫu quản trị đã được làm lại theo phong cách dashboard doanh nghiệp: dễ đọc, rõ trường dữ liệu và thuận tiện thao tác.</p>
+<div class="alert alert-warning">
+  Bạn chắc chắn muốn xóa lớp: <strong>@Model.Name</strong> ?
+</div>
+
+<div class="delete-review">
+  <div class="item"><span class="label">Lịch</span><span class="value">@Model.DayOfWeek @Model.StartTime.ToString(@"hh\:mm")</span></div>
+  <div class="item"><span class="label">Huấn luyện viên</span><span class="value">@(Model.Coach?.FullName ?? "-")</span></div>
+  <div class="item"><span class="label">Sân / Phòng</span><span class="value">@(Model.Facility?.Name ?? "-")</span></div>
+</div>
+
+<form asp-action="Delete" method="post">
+  @Html.AntiForgeryToken()
+  <input type="hidden" asp-for="ClassId" />
+  <div class="form-action-row">
+<button class="btn btn-danger" type="submit">Xóa</button>
+    <a class="btn btn-secondary" asp-action="Index">Hủy</a>
+  </div>
+</form>
+</div>

@@ -1,0 +1,61 @@
+@model List<SportsClubMVC.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Quản lý thành viên";
+}
+
+@section PageActions{
+  <div class="input-group admin-search">
+    <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-search"></i></span>
+    <input class="form-control" placeholder="Tìm theo tên/email/sđt..." data-filter-target="tbl-users" />
+  </div>
+  <a class="btn btn-success" asp-action="Create"><i class="bi bi-plus-circle me-1"></i>Thêm thành viên</a>
+}
+
+
+<div class="admin-overview">
+  <div class="overview-card">
+    <span class="k">Thành viên</span>
+    <span class="v">@Model.Count</span>
+    <span class="s">Tài khoản đang quản lý</span>
+  </div>
+  <div class="overview-card">
+    <span class="k">Mục tiêu thao tác</span>
+    <span class="v">Email, SĐT và hồ sơ</span>
+    <span class="s">Tìm kiếm theo tên/email</span>
+  </div>
+  <div class="overview-card">
+    <span class="k">Trọng tâm vận hành</span>
+    <span class="v">Chỉnh sửa nhanh</span>
+    <span class="s">Blue / White admin UI</span>
+  </div>
+</div>
+<div class="panel admin-form-card">
+<div class="table-responsive">
+<table id="tbl-users" class="table table-striped align-middle table-modern mb-0">
+  <thead>
+    <tr>
+      <th>Tên đăng nhập</th>
+      <th>Họ tên</th>
+      <th>Email</th>
+      <th>SĐT</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+  @foreach (var u in Model)
+  {
+    <tr>
+      <td>@u.UserName</td>
+      <td>@u.FullName</td>
+      <td>@u.Email</td>
+      <td>@u.PhoneNumber</td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-soft" asp-action="Edit" asp-route-id="@u.Id"><i class="bi bi-pencil-square me-1"></i>Sửa</a>
+        <a class="btn btn-sm btn-soft" asp-action="Delete" asp-route-id="@u.Id"><i class="bi bi-trash me-1"></i>Xóa</a>
+      </td>
+    </tr>
+  }
+  </tbody>
+</table>
+</div>
+</div>

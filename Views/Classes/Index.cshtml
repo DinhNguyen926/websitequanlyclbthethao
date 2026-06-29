@@ -1,0 +1,111 @@
+@model List<SportsClubMVC.Models.TrainingClass>
+@{
+    ViewData["Title"] = "Lớp tập";
+    var filter = (string)(ViewBag.Filter ?? "active");
+
+    string ClassImage(SportsClubMVC.Models.TrainingClass c)
+    {
+        var s = (c.SportType ?? c.Name ?? "").ToLowerInvariant();
+        if (s.Contains("yoga")) return "/images/classes/yoga.svg";
+        if (s.Contains("gym") || s.Contains("tăng cơ") || s.Contains("fitness")) return "/images/classes/gym.svg";
+        if (s.Contains("bóng đá") || s.Contains("football") || s.Contains("soccer")) return "/images/classes/football.svg";
+        if (s.Contains("bóng rổ") || s.Contains("basket")) return "/images/classes/basketball.svg";
+        if (s.Contains("cầu lông") || s.Contains("badminton")) return "/images/classes/badminton.svg";
+        return "/images/classes/default.svg";
+    }
+}
+
+<section class="page-banner">
+  <div class="row g-3 align-items-center">
+    <div class="col-lg-8">
+      <span class="section-kicker"><i class="bi bi-collection"></i> Lịch học & huấn luyện</span>
+      <h1 class="h2 mt-3 mb-2">Danh sách lớp tập</h1>
+      <p class="text-muted mb-0">Theo dõi lịch học, huấn luyện viên, cơ sở tập luyện và học phí theo phong cách trình bày như web fitness/gym hiện đại.</p>
+      <div class="banner-actions">
+        <span class="admin-pill"><i class="bi bi-grid-1x2"></i>@Model.Count lớp hiển thị</span>
+        <span class="admin-pill"><i class="bi bi-activity"></i>Program cards + chi tiết rõ</span>
+      </div>
+    </div>
+    <div class="col-lg-4 text-lg-end">
+      @if (User.IsInRole("Admin"))
+      {
+        <div class="btn-group">
+          <a class="btn btn-outline-primary @(filter=="active" ? "active" : "")" asp-action="Index" asp-route-filter="active">Đang hoạt động</a>
+          <a class="btn btn-outline-primary @(filter=="inactive" ? "active" : "")" asp-action="Index" asp-route-filter="inactive">Tạm ngưng</a>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+@if (!Model.Any())
+{
+  <div class="empty-state">
+    <div class="icon"><i class="bi bi-calendar-x"></i></div>
+    <h3 class="mb-2">Chưa có lớp nào trong danh mục này</h3>
+    <p class="text-muted mb-0">Hãy thêm lớp mới từ trang quản trị hoặc quay lại bộ lọc khác.</p>
+  </div>
+}
+else
+{
+  <div class="row g-4">
+  @foreach (var c in Model)
+  {
+    <div class="col-md-6 col-xl-4">
+      <div class="card h-100 card-hover">
+        <img class="card-img-top img-cover" src="@ClassImage(c)" alt="@c.Name" style="height:210px;" />
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <h5 class="card-title mb-1">@c.Name</h5>
+              <div class="text-muted small">@(string.IsNullOrWhiteSpace(c.SportType) ? "Lớp đa dạng" : c.SportType)</div>
+            </div>
+            @if (!c.IsActive)
+            {
+              <span class="badge bg-warning text-dark rounded-pill">Tạm ngưng</span>
+            }
+            else
+            {
+              <span class="badge badge-soft">Open</span>
+            }
+          </div>
+
+          <div class="metric-strip mb-3">
+            <div class="metric-chip">
+              <span class="label">Lịch học</span>
+              <span class="value">@c.DayOfWeek</span>
+            </div>
+            <div class="metric-chip">
+              <span class="label">Bắt đầu</span>
+              <span class="value">@c.StartTime.ToString(@"hh\:mm")</span>
+            </div>
+            <div class="metric-chip">
+              <span class="label">Thời lượng</span>
+              <span class="value">@c.DurationMinutes phút</span>
+            </div>
+          </div>
+
+          <div class="info-list mt-auto">
+            <div class="info-row py-2">
+              <div class="info-label"><i class="bi bi-person-badge me-1"></i>Huấn luyện viên</div>
+              <div class="info-value">@(c.Coach?.FullName ?? "-")</div>
+            </div>
+            <div class="info-row py-2">
+              <div class="info-label"><i class="bi bi-geo-alt me-1"></i>Cơ sở</div>
+              <div class="info-value">@(c.Facility?.Name ?? "-")</div>
+            </div>
+            <div class="info-row py-2">
+              <div class="info-label"><i class="bi bi-cash-coin me-1"></i>Học phí</div>
+              <div class="info-value">@c.FeeVnd.ToString("N0") đ</div>
+            </div>
+          </div>
+
+          <div class="d-grid mt-3">
+            <a class="btn btn-primary" asp-action="Details" asp-route-id="@c.ClassId"><i class="bi bi-arrow-right-circle me-1"></i>Xem chi tiết</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+  </div>
+}

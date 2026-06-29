@@ -1,0 +1,46 @@
+HUONG DAN CHAY LAI PROJECT SPORTSCLUBMVC
+
+Ban da duoc sua loi database bi trung ten bang cach doi database thanh:
+SportsClubMVC_Fixed
+
+CACH CHAY TU DAU TRONG VISUAL STUDIO:
+
+1. Mo file SportsClubMVC.sln bang Visual Studio.
+2. Vao Tools > NuGet Package Manager > Package Manager Console.
+3. Kiem tra Default project la SportsClubMVC.
+4. Chay lenh:
+
+   Update-Database -Context ApplicationDbContext
+
+5. Sau khi thanh cong, bam Ctrl + F5 hoac nut tam giac xanh de chay web.
+
+NEU VAN BAO LOI DATABASE DA TON TAI:
+
+Chay lan luot:
+
+   Drop-Database -Context ApplicationDbContext -Force
+   Update-Database -Context ApplicationDbContext
+
+TAI KHOAN MAU:
+
+Admin:
+- Username: admin
+- Password: Admin@123
+
+Member:
+- Username: member01
+- Password: Member@123
+
+CAC LOI DA SUA:
+
+1. Doi ten database tu SportsClubMVC sang SportsClubMVC_Fixed de tranh loi:
+   Database 'SportsClubMVC' already exists.
+
+2. Sua TempData["success"] thanh TempData["Success"] de thong bao admin hien dung.
+
+3. Them Home/Error va Views/Home/Error.cshtml de trang loi khong bi thieu.
+
+4. Sua DbInitializer: chi dung MigrateAsync, khong dung EnsureCreated khi migration loi.
+   Dieu nay tranh xung dot giua EnsureCreated va EF Core Migrations.
+
+5. Sua thong ke so thanh vien: chi dem user co role Member, khong dem Admin.

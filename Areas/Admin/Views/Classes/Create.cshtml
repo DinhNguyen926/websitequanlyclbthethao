@@ -1,0 +1,84 @@
+@model SportsClubMVC.Models.TrainingClass
+@{
+    ViewData["Title"] = "Thêm lớp";
+    var days = ViewBag.Days as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? new();
+}
+
+<div class="panel admin-form-card">
+<h3 class="mb-3">Thêm lớp tập</h3>
+<p class="admin-form-intro">Biểu mẫu quản trị đã được làm lại theo phong cách dashboard doanh nghiệp: dễ đọc, rõ trường dữ liệu và thuận tiện thao tác.</p>
+<form asp-action="Create" method="post">
+  @Html.AntiForgeryToken()
+  <div class="row">
+    <div class="col-md-8 mb-3">
+      <label asp-for="Name" class="form-label">Tên lớp</label>
+      <input asp-for="Name" class="form-control" />
+      <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+      <label asp-for="SportType" class="form-label">Loại</label>
+      <input asp-for="SportType" class="form-control" />
+    </div>
+
+    <div class="col-md-12 mb-3">
+      <label asp-for="Description" class="form-label">Mô tả</label>
+      <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <label asp-for="DayOfWeek" class="form-label">Thứ</label>
+      <select class="form-select" name="DayOfWeek">
+        @foreach (var d in days)
+        {
+            <option value="@d.Value" selected="@(d.Value == ((int)Model.DayOfWeek).ToString() ? "selected" : null)">@d.Text</option>
+        }
+      </select>
+    </div>
+    <div class="col-md-4 mb-3">
+      <label asp-for="StartTime" class="form-label">Giờ bắt đầu</label>
+      <input asp-for="StartTime" class="form-control" />
+      <span asp-validation-for="StartTime" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+      <label asp-for="DurationMinutes" class="form-label">Thời lượng (phút)</label>
+      <input asp-for="DurationMinutes" class="form-control" />
+      <span asp-validation-for="DurationMinutes" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <label asp-for="Capacity" class="form-label">Sức chứa</label>
+      <input asp-for="Capacity" class="form-control" />
+      <span asp-validation-for="Capacity" class="text-danger"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+      <label asp-for="FeeVnd" class="form-label">Phí (VNĐ)</label>
+      <input asp-for="FeeVnd" class="form-control" />
+      <span asp-validation-for="FeeVnd" class="text-danger"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+      <label class="form-label">HLV</label>
+      <select class="form-select" asp-for="CoachId" asp-items="ViewBag.Coaches">
+        <option value="">-- Chọn HLV --</option>
+      </select>
+    </div>
+    <div class="col-md-3 mb-3">
+      <label class="form-label">Sân/Phòng</label>
+      <select class="form-select" asp-for="FacilityId" asp-items="ViewBag.Facilities">
+        <option value="">-- Chọn sân/cơ sở --</option>
+      </select>
+    </div>
+
+    <div class="col-md-3 mb-3 form-check">
+      <input class="form-check-input" asp-for="IsActive" />
+      <label class="form-check-label" asp-for="IsActive">Đang hoạt động</label>
+    </div>
+  </div>
+  <div class="form-action-row">
+<button class="btn btn-success" type="submit">Lưu</button>
+    <a class="btn btn-secondary" asp-action="Index">Quay lại</a>
+  </div>
+</form>
+
+</div>
+
+@section Scripts{ <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,89 @@
+@model List<SportsClubMVC.Models.TrainingClass>
+@{
+    ViewData["Title"] = "Lớp tập";
+
+    string ClassImg(string? sport)
+    {
+        var s = (sport ?? "").ToLowerInvariant();
+        if (s.Contains("yoga")) return "/images/classes/yoga.svg";
+        if (s.Contains("gym") || s.Contains("fitness")) return "/images/classes/gym.svg";
+        if (s.Contains("đá") || s.Contains("football") || s.Contains("soccer")) return "/images/classes/football.svg";
+        if (s.Contains("rổ") || s.Contains("basket")) return "/images/classes/basketball.svg";
+        if (s.Contains("lông") || s.Contains("badminton")) return "/images/classes/badminton.svg";
+        return "/images/classes/default.svg";
+    }
+}
+
+@section PageActions{
+  <div class="input-group admin-search">
+    <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-search"></i></span>
+    <input class="form-control" placeholder="Tìm lớp tập/HLV..." data-filter-target="tbl-classes" />
+  </div>
+  <a class="btn btn-success" asp-action="Create"><i class="bi bi-plus-circle me-1"></i>Thêm lớp</a>
+}
+
+
+<div class="admin-overview">
+  <div class="overview-card">
+    <span class="k">Lớp tập</span>
+    <span class="v">@Model.Count</span>
+    <span class="s">Chương trình huấn luyện</span>
+  </div>
+  <div class="overview-card">
+    <span class="k">Mục tiêu thao tác</span>
+    <span class="v">Theo dõi lịch, HLV, sân</span>
+    <span class="s">Open / inactive</span>
+  </div>
+  <div class="overview-card">
+    <span class="k">Trọng tâm vận hành</span>
+    <span class="v">Trạng thái mở lớp</span>
+    <span class="s">Blue / White admin UI</span>
+  </div>
+</div>
+<div class="panel admin-form-card">
+<div class="table-responsive">
+<table id="tbl-classes" class="table table-striped align-middle table-modern mb-0">
+  <thead>
+    <tr>
+      <th style="width:68px;">Ảnh</th>
+      <th>Tên lớp</th>
+      <th>Loại</th>
+      <th>Lịch</th>
+      <th>HLV</th>
+      <th>Sân/Phòng</th>
+      <th>Sức chứa</th>
+      <th>Phí</th>
+      <th>Trạng thái</th>
+      <th style="width:160px"></th>
+    </tr>
+  </thead>
+  <tbody>
+  @foreach (var c in Model)
+  {
+    <tr>
+      <td><img class="thumb" src="@ClassImg(c.SportType)" alt="@c.SportType" /></td>
+      <td>@c.Name</td>
+      <td>@(c.SportType ?? "-")</td>
+      <td>
+        <span class="badge badge-soft">@c.DayOfWeek</span>
+        <span class="badge badge-soft">@c.StartTime.ToString(@"hh\:mm")</span>
+        <span class="badge badge-soft">@c.DurationMinutes phút</span>
+      </td>
+      <td>@(c.Coach?.FullName ?? "-")</td>
+      <td>@(c.Facility?.Name ?? "-")</td>
+      <td>@c.Capacity</td>
+      <td>@c.FeeVnd.ToString("N0") đ</td>
+      <td>
+        @if (c.IsActive){<span class="badge bg-success">Đang hoạt động</span>}
+        else {<span class="badge bg-secondary">Tạm ngưng</span>}
+      </td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-soft" asp-action="Edit" asp-route-id="@c.ClassId"><i class="bi bi-pencil-square me-1"></i>Sửa</a>
+        <a class="btn btn-sm btn-soft" asp-action="Delete" asp-route-id="@c.ClassId"><i class="bi bi-trash me-1"></i>Xóa</a>
+      </td>
+    </tr>
+  }
+  </tbody>
+</table>
+</div>
+</div>

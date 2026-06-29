@@ -1,0 +1,219 @@
+@using System.Collections.Generic
+@using SportsClubMVC.Models
+@{
+    ViewData["Title"] = "Thống kê hệ thống";
+
+    var totalMembers = (int)(ViewBag.TotalMembers ?? 0);
+    var upcoming7Days = (int)(ViewBag.Upcoming7Days ?? 0);
+    var topEvents = (List<(ClubEvent evt, int count)>)(ViewBag.TopEvents ?? new List<(ClubEvent evt, int count)>());
+    var fullEvents = (List<ClubEvent>)(ViewBag.FullEvents ?? new List<ClubEvent>());
+    var activeClasses = (int)(ViewBag.ActiveClasses ?? 0);
+    var totalCoaches = (int)(ViewBag.TotalCoaches ?? 0);
+    var totalFacilities = (int)(ViewBag.TotalFacilities ?? 0);
+}
+
+<section class="admin-hero">
+  <div class="admin-hero-grid">
+    <div class="admin-hero-copy">
+      <span class="kpi-chip"><i class="bi bi-journal-check"></i> Dashboard quản trị CLB Thể thao</span>
+      <h1 class="admin-hero-title">Bảng điều khiển dành cho Admin quản lý thành viên, sự kiện, lớp tập và thống kê.</h1>
+      <p class="admin-hero-subtitle">Theo dõi tổng số thành viên, sự kiện sắp diễn ra, lớp tập đang hoạt động, huấn luyện viên và cơ sở vật chất.</p>
+      <div class="admin-hero-actions">
+        <a class="btn btn-primary" asp-area="Admin" asp-controller="Events" asp-action="Create"><i class="bi bi-plus-circle me-1"></i>Thêm sự kiện</a>
+        <a class="btn btn-ghost" asp-area="Admin" asp-controller="Classes" asp-action="Create"><i class="bi bi-plus-circle me-1"></i>Thêm lớp tập</a>
+      </div>
+    </div>
+
+    <div class="admin-hero-aside">
+      <div class="fw-bold">Tổng quan nhanh</div>
+      <div class="small" style="color:rgba(255,255,255,.82);">Thống kê theo thời gian thực từ database.</div>
+      <div class="mini-grid">
+        <div class="admin-mini-card">
+          <span class="value">@totalMembers</span>
+          <span class="label">Thành viên</span>
+        </div>
+        <div class="admin-mini-card">
+          <span class="value">@upcoming7Days</span>
+          <span class="label">Sự kiện 7 ngày</span>
+        </div>
+        <div class="admin-mini-card">
+          <span class="value">@activeClasses</span>
+          <span class="label">Lớp tập</span>
+        </div>
+        <div class="admin-mini-card">
+          <span class="value">@totalCoaches</span>
+          <span class="label">HLV</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="admin-kpi-grid">
+  <div class="admin-kpi primary card-hover">
+    <div class="kpi-top">
+      <div class="kpi-label">Tổng số thành viên</div>
+      <span class="metric-icon"><i class="bi bi-people"></i></span>
+    </div>
+    <div class="kpi-value">@totalMembers</div>
+    <div class="kpi-meta">Người dùng có role Member trong hệ thống.</div>
+  </div>
+
+  <div class="admin-kpi cyan card-hover">
+    <div class="kpi-top">
+      <div class="kpi-label">Sự kiện trong 7 ngày tới</div>
+      <span class="metric-icon"><i class="bi bi-calendar-week"></i></span>
+    </div>
+    <div class="kpi-value">@upcoming7Days</div>
+    <div class="kpi-meta">Đếm các sự kiện có ngày diễn ra từ hôm nay đến 7 ngày tiếp theo.</div>
+  </div>
+
+  <div class="admin-kpi green card-hover">
+    <div class="kpi-top">
+      <div class="kpi-label">Lớp tập đang hoạt động</div>
+      <span class="metric-icon"><i class="bi bi-collection-play"></i></span>
+    </div>
+    <div class="kpi-value">@activeClasses</div>
+    <div class="kpi-meta">Số lớp tập có trạng thái Active trong hệ thống.</div>
+  </div>
+
+  <div class="admin-kpi orange card-hover">
+    <div class="kpi-top">
+      <div class="kpi-label">Sự kiện đã đầy</div>
+      <span class="metric-icon"><i class="bi bi-exclamation-triangle"></i></span>
+    </div>
+    <div class="kpi-value">@fullEvents.Count</div>
+    <div class="kpi-meta">Số đăng ký bằng số lượng tối đa của sự kiện.</div>
+  </div>
+</div>
+
+<div class="admin-kpi-grid mt-3">
+  <div class="admin-kpi" style="background:linear-gradient(135deg,#7c3aed,#6d28d9); card-hover">
+    <div class="kpi-top">
+      <div class="kpi-label">Huấn luyện viên</div>
+      <span class="metric-icon"><i class="bi bi-person-badge"></i></span>
+    </div>
+    <div class="kpi-value">@totalCoaches</div>
+    <div class="kpi-meta">Tổng số HLV trong hệ thống.</div>
+  </div>
+
+  <div class="admin-kpi" style="background:linear-gradient(135deg,#0891b2,#0e7490); card-hover">
+    <div class="kpi-top">
+      <div class="kpi-label">Cơ sở vật chất</div>
+      <span class="metric-icon"><i class="bi bi-building"></i></span>
+    </div>
+    <div class="kpi-value">@totalFacilities</div>
+    <div class="kpi-meta">Số sân/phòng tập đang quản lý.</div>
+  </div>
+
+  <div class="admin-kpi" style="background:linear-gradient(135deg,#059669,#047857); card-hover">
+    <div class="kpi-top">
+      <div class="kpi-label">Top 5 sự kiện</div>
+      <span class="metric-icon"><i class="bi bi-graph-up-arrow"></i></span>
+    </div>
+    <div class="kpi-value">@topEvents.Count</div>
+    <div class="kpi-meta">Sự kiện xếp hạng theo số lượt đăng ký.</div>
+  </div>
+
+  <div class="admin-kpi" style="background:linear-gradient(135deg,#dc2626,#b91c1c); card-hover">
+    <div class="kpi-top">
+      <div class="kpi-label">Lớp tập / HLV</div>
+      <span class="metric-icon"><i class="bi bi-person-check"></i></span>
+    </div>
+    <div class="kpi-value">@(totalCoaches > 0 ? Math.Round((double)activeClasses / totalCoaches, 1) : 0)</div>
+    <div class="kpi-meta">Trung bình số lớp trên mỗi huấn luyện viên.</div>
+  </div>
+</div>
+
+<div class="admin-grid mt-3">
+  <div class="admin-widget">
+    <div class="admin-widget-header">
+      <div>
+        <div class="small text-muted">Top 5 sự kiện có nhiều người đăng ký nhất</div>
+        <h4 class="mb-0">Bảng xếp hạng sự kiện</h4>
+      </div>
+      <span class="status-badge"><i class="bi bi-bar-chart"></i> Top 5</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table align-middle table-modern mb-0">
+        <thead>
+          <tr>
+            <th>Sự kiện</th>
+            <th>Ngày diễn ra</th>
+            <th>Địa điểm</th>
+            <th class="text-end">Số đăng ký</th>
+          </tr>
+        </thead>
+        <tbody>
+        @if (topEvents.Any())
+        {
+            @foreach (var item in topEvents)
+            {
+                <tr>
+                  <td class="fw-semibold">@item.evt.Name</td>
+                  <td>@item.evt.EventDate.ToString("dd/MM/yyyy")</td>
+                  <td>@item.evt.Location</td>
+                  <td class="text-end"><span class="badge badge-soft">@item.count</span></td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr><td colspan="4" class="text-center text-muted py-4">Chưa có dữ liệu đăng ký.</td></tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="d-grid gap-3">
+    <div class="admin-widget">
+      <div class="admin-widget-header">
+        <div>
+          <div class="small text-muted">Danh sách sự kiện đã đầy</div>
+          <h4 class="mb-0">Theo dõi sức chứa</h4>
+        </div>
+        <span class="status-badge warning"><i class="bi bi-people-fill"></i> Full</span>
+      </div>
+
+      @if (!fullEvents.Any())
+      {
+        <div class="empty-state mb-0">
+          <div class="icon"><i class="bi bi-check2-circle"></i></div>
+          <h5 class="mb-2">Chưa có sự kiện nào đầy</h5>
+          <p class="text-muted mb-0">Hiện chưa có sự kiện nào đạt ngưỡng số lượng tối đa.</p>
+        </div>
+      }
+      else
+      {
+        <div class="list-group list-group-flush">
+          @foreach (var evt in fullEvents)
+          {
+            <div class="list-group-item bg-transparent px-0">
+              <div class="fw-semibold">@evt.Name</div>
+              <div class="small text-muted">@evt.EventDate.ToString("dd/MM/yyyy") • @evt.Location</div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="admin-widget">
+      <div class="admin-widget-header">
+        <div>
+          <div class="small text-muted">Truy cập nhanh</div>
+          <h4 class="mb-0">Quản lý hệ thống</h4>
+        </div>
+      </div>
+      <div class="command-strip mt-3">
+        <a class="command-chip" asp-area="Admin" asp-controller="Users" asp-action="Index"><i class="bi bi-people"></i> Thành viên</a>
+        <a class="command-chip" asp-area="Admin" asp-controller="Events" asp-action="Index"><i class="bi bi-calendar-event"></i> Sự kiện</a>
+        <a class="command-chip" asp-area="Admin" asp-controller="Registrations" asp-action="Index"><i class="bi bi-card-checklist"></i> ĐK Sự kiện</a>
+        <a class="command-chip" asp-area="Admin" asp-controller="Classes" asp-action="Index"><i class="bi bi-collection-play"></i> Lớp tập</a>
+        <a class="command-chip" asp-area="Admin" asp-controller="Coaches" asp-action="Index"><i class="bi bi-person-badge"></i> HLV</a>
+        <a class="command-chip" asp-area="Admin" asp-controller="Facilities" asp-action="Index"><i class="bi bi-building"></i> CSVC</a>
+      </div>
+    </div>
+  </div>
+</div>

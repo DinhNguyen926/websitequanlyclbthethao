@@ -1,0 +1,101 @@
+@using System.Globalization
+@using System
+@{
+    string IsActive(string controller)
+    {
+        var c = (ViewContext.RouteData.Values["controller"]?.ToString() ?? "");
+        return string.Equals(c, controller, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    }
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <a class="admin-brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+        <span class="brand-badge"><i class="bi bi-speedometer2"></i></span>
+        <div>
+          <strong>Admin Dashboard</strong>
+          <small>Quản lý CLB Thể thao</small>
+        </div>
+      </a>
+
+      <div class="admin-section-label">Quản lý chính</div>
+      <nav class="admin-nav">
+        <a class="admin-nav-link @IsActive("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-graph-up"></i><span>Thống kê</span></a>
+        <a class="admin-nav-link @IsActive("Users")" asp-area="Admin" asp-controller="Users" asp-action="Index"><i class="bi bi-people"></i><span>Thành viên</span></a>
+        <a class="admin-nav-link @IsActive("Events")" asp-area="Admin" asp-controller="Events" asp-action="Index"><i class="bi bi-calendar-event"></i><span>Sự kiện</span></a>
+        <a class="admin-nav-link @IsActive("Registrations")" asp-area="Admin" asp-controller="Registrations" asp-action="Index"><i class="bi bi-card-checklist"></i><span>Đăng ký sự kiện</span></a>
+      </nav>
+
+      <div class="admin-section-label mt-3">Quản lý lớp tập</div>
+      <nav class="admin-nav">
+        <a class="admin-nav-link @IsActive("Classes")" asp-area="Admin" asp-controller="Classes" asp-action="Index"><i class="bi bi-collection-play"></i><span>Lớp tập</span></a>
+        <a class="admin-nav-link @IsActive("ClassEnrollments")" asp-area="Admin" asp-controller="ClassEnrollments" asp-action="Index"><i class="bi bi-person-check"></i><span>Đăng ký lớp</span></a>
+        <a class="admin-nav-link @IsActive("Coaches")" asp-area="Admin" asp-controller="Coaches" asp-action="Index"><i class="bi bi-person-badge"></i><span>Huấn luyện viên</span></a>
+        <a class="admin-nav-link @IsActive("Facilities")" asp-area="Admin" asp-controller="Facilities" asp-action="Index"><i class="bi bi-building"></i><span>Cơ sở vật chất</span></a>
+      </nav>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-inner">
+          <div>
+            <div class="small text-muted">Ban quản lý CLB</div>
+            <h1 class="admin-page-title">@ViewData["Title"]</h1>
+          </div>
+
+          <div class="d-flex gap-2 align-items-center flex-wrap">
+            @RenderSection("PageActions", required: false)
+            <form method="get" asp-controller="Culture" asp-action="SetCulture" asp-area="" class="d-flex gap-2">
+              <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+              <select class="form-select form-select-sm" name="culture" onchange="this.form.submit()">
+                <option value="vi-VN" selected="@(CultureInfo.CurrentUICulture.Name == "vi-VN")">Tiếng Việt</option>
+                <option value="en-US" selected="@(CultureInfo.CurrentUICulture.Name == "en-US")">English</option>
+              </select>
+            </form>
+            <a class="btn btn-ghost btn-sm" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door me-1"></i>Trang chủ</a>
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+              @Html.AntiForgeryToken()
+              <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Đăng xuất</button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        @await Html.PartialAsync("~/Views/Shared/_Alerts.cshtml")
+        @RenderBody()
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+  // Client-side filter for admin tables
+  document.addEventListener('input', function(e) {
+    var input = e.target;
+    var targetId = input.getAttribute('data-filter-target');
+    if (!targetId) return;
+    var table = document.getElementById(targetId);
+    if (!table) return;
+    var q = input.value.toLowerCase();
+    table.querySelectorAll('tbody tr').forEach(function(row) {
+      row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+  </script>
+  @RenderSection("Scripts", required: false)
+</body>
+</html>

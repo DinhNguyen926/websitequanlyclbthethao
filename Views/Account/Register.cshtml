@@ -1,0 +1,82 @@
+@model SportsClubMVC.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+
+<div class="auth-shell">
+  <div class="auth-card row g-0">
+    <div class="col-lg-5">
+      <section class="auth-hero h-100 d-flex flex-column justify-content-center">
+        <span class="hero-kicker"><i class="bi bi-person-plus-fill"></i> Join the club</span>
+        <h1 class="hero-title" style="font-size:2.15rem;">Tạo tài khoản để bắt đầu hành trình luyện tập và tham gia sự kiện.</h1>
+        <p class="hero-subtitle">Phù hợp cho mô hình trung tâm fitness/gym: thành viên có thể chủ động đăng ký hoạt động, còn Admin quản lý tập trung trên dashboard.</p>
+
+        <div class="auth-list">
+          <div class="auth-list-item"><i class="bi bi-check2-circle"></i><span>Biểu mẫu ngắn gọn, rõ trường dữ liệu và dễ nhập liệu.</span></div>
+          <div class="auth-list-item"><i class="bi bi-check2-circle"></i><span>Dùng được cho demo quy trình đăng ký thành viên.</span></div>
+          <div class="auth-list-item"><i class="bi bi-check2-circle"></i><span>Sau khi tạo tài khoản có thể dùng ngay các tính năng Member.</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="form-pane">
+        <div class="mb-4">
+          <h2 class="mb-1">Đăng ký thành viên</h2>
+          <div class="text-muted">Điền đầy đủ thông tin bên dưới để tạo tài khoản mới.</div>
+        </div>
+
+        <form asp-action="Register" method="post">
+          @Html.AntiForgeryToken()
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label asp-for="UserName" class="form-label"></label>
+              <input asp-for="UserName" class="form-control" placeholder="Tên đăng nhập" />
+              <span asp-validation-for="UserName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+              <label asp-for="Email" class="form-label"></label>
+              <input asp-for="Email" class="form-control" placeholder="example@email.com" />
+              <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+              <label asp-for="FullName" class="form-label"></label>
+              <input asp-for="FullName" class="form-control" placeholder="Họ và tên" />
+              <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+              <label asp-for="PhoneNumber" class="form-label"></label>
+              <input asp-for="PhoneNumber" class="form-control" placeholder="Số điện thoại" />
+              <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+              <label asp-for="DateOfBirth" class="form-label"></label>
+              <input asp-for="DateOfBirth" class="form-control" />
+              <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+              <label asp-for="Password" class="form-label"></label>
+              <input asp-for="Password" class="form-control" placeholder="Mật khẩu" />
+              <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+              <label asp-for="ConfirmPassword" class="form-label"></label>
+              <input asp-for="ConfirmPassword" class="form-control" placeholder="Nhập lại mật khẩu" />
+              <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+            </div>
+          </div>
+
+          <div class="d-grid gap-2 d-md-flex mt-4">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-person-plus me-1"></i>Tạo tài khoản</button>
+            <a class="btn btn-ghost" asp-action="Login">Đã có tài khoản? Đăng nhập</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+@section Scripts{
+  <partial name="_ValidationScriptsPartial" />
+}

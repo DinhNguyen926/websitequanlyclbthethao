@@ -1,0 +1,47 @@
+@model SportsClubMVC.Models.Facility
+@{
+    ViewData["Title"] = "Sửa sân/cơ sở";
+}
+<div class="panel admin-form-card">
+<h3 class="mb-3">Sửa sân/cơ sở</h3>
+<p class="admin-form-intro">Biểu mẫu quản trị đã được làm lại theo phong cách dashboard doanh nghiệp: dễ đọc, rõ trường dữ liệu và thuận tiện thao tác.</p>
+<form asp-action="Edit" method="post">
+  @Html.AntiForgeryToken()
+  <input type="hidden" asp-for="FacilityId" />
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label asp-for="Name" class="form-label">Tên</label>
+      <input asp-for="Name" class="form-control" />
+      <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+      <label asp-for="Type" class="form-label">Loại</label>
+      <input asp-for="Type" class="form-control" />
+    </div>
+    <div class="col-md-8 mb-3">
+      <label asp-for="Location" class="form-label">Vị trí</label>
+      <input asp-for="Location" class="form-control" />
+    </div>
+    <div class="col-md-4 mb-3">
+      <label asp-for="Capacity" class="form-label">Sức chứa</label>
+      <input asp-for="Capacity" class="form-control" />
+      <span asp-validation-for="Capacity" class="text-danger"></span>
+    </div>
+    <div class="col-md-12 mb-3">
+      <label asp-for="Note" class="form-label">Ghi chú</label>
+      <textarea asp-for="Note" class="form-control" rows="3"></textarea>
+    </div>
+    <div class="col-md-3 mb-3 form-check">
+      <input class="form-check-input" asp-for="IsActive" />
+      <label class="form-check-label" asp-for="IsActive">Đang hoạt động</label>
+    </div>
+  </div>
+  <div class="form-action-row">
+<button class="btn btn-success" type="submit">Cập nhật</button>
+    <a class="btn btn-secondary" asp-action="Index">Quay lại</a>
+  </div>
+</form>
+
+</div>
+
+@section Scripts{ <partial name="_ValidationScriptsPartial" /> }

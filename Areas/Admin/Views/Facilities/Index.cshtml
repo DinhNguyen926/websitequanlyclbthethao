@@ -1,0 +1,67 @@
+@model List<SportsClubMVC.Models.Facility>
+@{
+    ViewData["Title"] = "Sân / Cơ sở";
+}
+
+@section PageActions{
+  <div class="input-group admin-search">
+    <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-search"></i></span>
+    <input class="form-control" placeholder="Tìm sân/cơ sở..." data-filter-target="tbl-facilities" />
+  </div>
+  <a class="btn btn-success" asp-action="Create"><i class="bi bi-plus-circle me-1"></i>Thêm sân/cơ sở</a>
+}
+
+
+<div class="admin-overview">
+  <div class="overview-card">
+    <span class="k">Cơ sở</span>
+    <span class="v">@Model.Count</span>
+    <span class="s">Cơ sở vật chất</span>
+  </div>
+  <div class="overview-card">
+    <span class="k">Mục tiêu thao tác</span>
+    <span class="v">Kiểm tra sức chứa</span>
+    <span class="s">Facility overview</span>
+  </div>
+  <div class="overview-card">
+    <span class="k">Trọng tâm vận hành</span>
+    <span class="v">Vận hành trung tâm</span>
+    <span class="s">Blue / White admin UI</span>
+  </div>
+</div>
+<div class="panel admin-form-card">
+<div class="table-responsive">
+<table id="tbl-facilities" class="table table-striped align-middle table-modern mb-0">
+  <thead>
+    <tr>
+      <th>Tên</th>
+      <th>Loại</th>
+      <th>Vị trí</th>
+      <th>Sức chứa</th>
+      <th>Trạng thái</th>
+      <th style="width:160px"></th>
+    </tr>
+  </thead>
+  <tbody>
+  @foreach (var f in Model)
+  {
+    <tr>
+      <td>@f.Name</td>
+      <td>@(f.Type ?? "-")</td>
+      <td>@(f.Location ?? "-")</td>
+      <td>@f.Capacity</td>
+      <td>
+        @if (f.IsActive){<span class="badge bg-success">Đang hoạt động</span>}
+        else {<span class="badge bg-secondary">Tạm ngưng</span>}
+      </td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-soft" asp-action="Edit" asp-route-id="@f.FacilityId"><i class="bi bi-pencil-square me-1"></i>Sửa</a>
+        <a class="btn btn-sm btn-soft" asp-action="Delete" asp-route-id="@f.FacilityId"><i class="bi bi-trash me-1"></i>Xóa</a>
+      </td>
+    </tr>
+  }
+  </tbody>
+</table>
+</div>
+
+</div>

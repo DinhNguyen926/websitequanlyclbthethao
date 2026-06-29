@@ -1,0 +1,70 @@
+@model SportsClubMVC.Models.ClubEvent
+@{
+    ViewData["Title"] = "Sửa sự kiện";
+}
+
+<div class="panel admin-form-card">
+<h3 class="mb-3">Sửa sự kiện</h3>
+<p class="admin-form-intro">Biểu mẫu quản trị đã được làm lại theo phong cách dashboard doanh nghiệp: dễ đọc, rõ trường dữ liệu và thuận tiện thao tác.</p>
+<form asp-action="Edit" method="post" enctype="multipart/form-data">
+  @Html.AntiForgeryToken()
+  <input type="hidden" asp-for="EventId" />
+  <div class="row">
+    <div class="col-md-12 mb-3">
+      <label asp-for="Name" class="form-label">Tên sự kiện</label>
+      <input asp-for="Name" class="form-control" />
+      <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="col-md-12 mb-3">
+      <label asp-for="Description" class="form-label">Mô tả</label>
+      <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    </div>
+    <div class="col-md-6 mb-3">
+      <label asp-for="Location" class="form-label">Địa điểm</label>
+      <input asp-for="Location" class="form-control" />
+      <span asp-validation-for="Location" class="text-danger"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+      <label asp-for="EventDate" class="form-label">Ngày diễn ra</label>
+      <input asp-for="EventDate" class="form-control" />
+      <span asp-validation-for="EventDate" class="text-danger"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+      <label asp-for="StartTime" class="form-label">Giờ bắt đầu</label>
+      <input asp-for="StartTime" class="form-control" />
+      <span asp-validation-for="StartTime" class="text-danger"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+      <label asp-for="MaxParticipants" class="form-label">Số lượng tối đa</label>
+      <input asp-for="MaxParticipants" class="form-control" />
+      <span asp-validation-for="MaxParticipants" class="text-danger"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+      <label asp-for="FeeVnd" class="form-label">Phí tham gia (VNĐ)</label>
+      <input asp-for="FeeVnd" class="form-control" />
+      <span asp-validation-for="FeeVnd" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Ảnh bìa (Upload mới nếu muốn thay)</label>
+      <input class="form-control" type="file" name="imageFile" accept="image/*" />
+      <div class="form-text text-muted">Nếu không chọn file, hệ thống giữ ảnh cũ.</div>
+    </div>
+    <div class="col-md-6 mb-3">
+      <label asp-for="ImageUrl" class="form-label">Hoặc dán URL ảnh</label>
+      <input asp-for="ImageUrl" class="form-control" placeholder="/uploads/events/... hoặc https://..." />
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <div class="small text-muted mb-1">Ảnh hiện tại</div>
+    <img src="@(!string.IsNullOrWhiteSpace(Model.ImageUrl) ? Model.ImageUrl : "/images/events/event01.png")" style="max-width:480px; width:100%; height:220px; object-fit:cover; border-radius:16px; border:1px solid rgba(255,255,255,.12);" alt="preview" />
+  </div>
+  <div class="form-action-row">
+<button class="btn btn-primary" type="submit">Cập nhật</button>
+    <a class="btn btn-secondary" asp-action="Index">Quay lại</a>
+  </div>
+</form>
+
+</div>
+
+@section Scripts{ <partial name="_ValidationScriptsPartial" /> }

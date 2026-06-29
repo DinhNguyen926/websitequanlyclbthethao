@@ -1,0 +1,67 @@
+@model List<SportsClubMVC.Models.ClubEvent>
+@{
+    ViewData["Title"] = "Quản lý sự kiện";
+}
+
+@section PageActions{
+  <div class="input-group admin-search">
+    <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-search"></i></span>
+    <input class="form-control" placeholder="Tìm theo tên/địa điểm..." data-filter-target="tbl-events" />
+  </div>
+  <a class="btn btn-success" asp-action="Create"><i class="bi bi-plus-circle me-1"></i>Thêm sự kiện</a>
+}
+
+
+<div class="admin-overview">
+  <div class="overview-card">
+    <span class="k">Sự kiện</span>
+    <span class="v">@Model.Count</span>
+    <span class="s">Danh sách hoạt động</span>
+  </div>
+  <div class="overview-card">
+    <span class="k">Mục tiêu thao tác</span>
+    <span class="v">Kiểm tra ngày, giờ, phí</span>
+    <span class="s">Landing card + CRUD</span>
+  </div>
+  <div class="overview-card">
+    <span class="k">Trọng tâm vận hành</span>
+    <span class="v">Ảnh đại diện</span>
+    <span class="s">Blue / White admin UI</span>
+  </div>
+</div>
+<div class="panel admin-form-card">
+  <div class="table-responsive">
+  <table id="tbl-events" class="table table-striped align-middle table-modern mb-0">
+  <thead>
+    <tr>
+      <th style="width:68px;">Ảnh</th>
+      <th>Tên sự kiện</th>
+      <th>Ngày</th>
+      <th>Giờ</th>
+      <th>Tối đa</th>
+      <th>Phí</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+  @foreach (var e in Model)
+  {
+    <tr>
+      <td>
+        <img class="thumb" src="@(!string.IsNullOrWhiteSpace(e.ImageUrl) ? e.ImageUrl : "/images/events/event01.png")" alt="@e.Name" />
+      </td>
+      <td>@e.Name</td>
+      <td>@e.EventDate.ToString("dd/MM/yyyy")</td>
+      <td>@e.StartTime.ToString(@"hh\:mm")</td>
+      <td>@e.MaxParticipants</td>
+      <td>@e.FeeVnd.ToString("N0")</td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-soft" asp-action="Edit" asp-route-id="@e.EventId"><i class="bi bi-pencil-square me-1"></i>Sửa</a>
+        <a class="btn btn-sm btn-soft" asp-action="Delete" asp-route-id="@e.EventId"><i class="bi bi-trash me-1"></i>Xóa</a>
+      </td>
+    </tr>
+  }
+  </tbody>
+</table>
+</div>
+</div>

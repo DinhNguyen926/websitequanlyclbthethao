@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Website quản lý CLB thể thao</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer L
+<body class="app-body">
+
+<div class="app-top-strip">
+  <div class="container d-flex flex-wrap justify-content-between gap-2">
+    <div class="top-strip-badge"><i class="bi bi-journal-check"></i> Website quản lý câu lạc bộ thể thao</div>
+    <div class="top-strip-meta">
+      <span><i class="bi bi-person-gear"></i> Admin quản lý thành viên, sự kiện, lớp tập</span>
+      <span><i class="bi bi-person-check"></i> Member đăng ký sự kiện và lớp tập</span>
+    </div>
+  </div>
+</div>
+
+<nav class="navbar navbar-expand-lg app-navbar sticky-top">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" asp-controller="Home" asp-action="Index">
+      <span class="brand-badge"><i class="bi bi-trophy"></i></span>
+      <span>Sports Club MVC</span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain" aria-controls="navMain" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav me-auto align-items-lg-center gap-lg-1">
+        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door me-1"></i>Trang chủ</a></li>
+        <li class="nav-item"><a class="nav-link" asp-controller="Events" asp-action="Index" asp-route-filter="upcoming"><i class="bi bi-calendar-event me-1"></i>Sự kiện</a></li>
+        <li class="nav-item"><a class="nav-link" asp-controller="Classes" asp-action="Index"><i class="bi bi-collection-play me-1"></i>Lớp tập</a></li>
+        @if (User.IsInRole("Member"))
+        {
+            <li class="nav-item"><a class="nav-link" asp-controller="Registrations" asp-action="MyEvents"><i class="bi bi-bookmark-check me-1"></i>Sự kiện của tôi</a></li>
+            <li class="nav-item"><a class="nav-link" asp-controller="ClassEnrollments" asp-action="MyClasses"><i class="bi bi-person-check me-1"></i>Lớp của tôi</a></li>
+        }
+        @if (User.IsInRole("Admin"))
+        {
+            <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2 me-1"></i>Quản trị</a></li>
+        }
+      </ul>
+
+      <div class="d-flex flex-column flex-lg-row align-items-lg-center layout-actions mt-3 mt-lg-0">
+        <div class="dropdown">
+          <button class="btn btn-ghost btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-globe2 me-1"></i>@(System.Globalization.CultureInfo.CurrentUICulture.Name == "vi-VN" ? "Tiếng Việt" : "English")
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="@Url.Action("SetCulture", "Culture", new { culture = "vi-VN", returnUrl = Context.Request.Path + Context.Request.QueryString })">Tiếng Việt</a></li>
+            <li><a class="dropdown-item" href="@Url.Action("SetCulture", "Culture", new { culture = "en-US", returnUrl = Context.Request.Path + Context.Request.QueryString })">English</a></li>
+          </ul>
+        </div>
+
+        @if (!User.Identity?.IsAuthenticated ?? true)
+        {
+            <div class="d-flex gap-2">
+              <a class="btn btn-ghost btn-sm" asp-controller="Account" asp-action="Login"><i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập</a>
+              <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register"><i class="bi bi-person-plus me-1"></i>Đăng ký</a>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <span class="navbar-text small"><i class="bi bi-person-circle me-1"></i>@User.Identity!.Name</span>
+              <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                @Html.AntiForgeryToken()
+                <button class="btn btn-ghost btn-sm" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Đăng xuất</button>
+              </form>
+            </div>
+        }
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="content-shell">
+    @await Html.PartialAsync("_Alerts")
+    @RenderBody()
+</main>
+
+<footer class="app-footer">
+  <div class="container">
+    <div class="footer-cta">
+      <div class="row g-3 align-items-center">
+        <div class="col-lg-8">
+          <div class="hero-kicker bg-white border-0 text-primary mb-3"><i class="bi bi-list-check"></i> Website CLB Thể thao - ASP.NET Core MVC</div>
+          <h3 class="mb-2">Quản lý thành viên, sự kiện, lớp tập với 2 vai trò Admin và Member.</h3>
+          <p class="mb-0">Hệ thống hỗ trợ đăng ký/hủy sự kiện, đăng ký/hủy lớp tập, phân quyền đầy đủ và thống kê Dashboard.</p>
+        </div>
+        <div class="col-lg-4">
+          <div class="d-grid gap-2">
+            <a class="btn btn-light" asp-controller="Events" asp-action="Index" asp-route-filter="upcoming"><i class="bi bi-calendar-event me-1"></i>Xem sự kiện</a>
+            <a class="btn btn-outline-light" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2 me-1"></i>Dashboard Admin</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 py-4 footer-grid">
+      <div class="col-lg-5">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="brand-badge"><i class="bi bi-trophy"></i></span>
+          <strong class="text-white">Website quản lý CLB thể thao</strong>
+        </div>
+        <p class="mb-0">Triển khai theo đề tài quản lý câu lạc bộ thể thao với 2 vai trò Admin và Member, dùng ASP.NET Core MVC, Entity Framework Core và SQL Server.</p>
+      </div>
+
+      <div class="col-lg-3">
+        <div class="footer-title">Chức năng chính</div>
+        <div class="footer-link-list small">
+          <div><i class="bi bi-check2-circle me-1"></i>CRUD thành viên, sự kiện, lớp tập</div>
+          <div><i class="bi bi-check2-circle me-1"></i>Đăng ký / hủy sự kiện</div>
+          <div><i class="bi bi-check2-circle me-1"></i>Đăng ký / hủy lớp tập</div>
+          <div><i class="bi bi-check2-circle me-1"></i>Dashboard thống kê (Admin)</div>
+          <div><i class="bi bi-check2-circle me-1"></i>Phân quyền Admin / Member</div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="footer-title">Tài khoản mẫu</div>
+        <div class="footer-link-list small">
+          <div><i class="bi bi-person-badge me-1"></i>Admin: <strong>admin / Admin@123</strong></div>
+          <div><i class="bi bi-person me-1"></i>Member: <strong>member01 / Member@123</strong></div>
+          <div><i class="bi bi-database me-1"></i>Dữ liệu mẫu: 50 thành viên, 20 sự kiện</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom py-3 d-flex flex-column flex-md-row justify-content-between gap-2">
+      <div>© 2026 Sports Club MVC • ASP.NET Core 8 • EF Core</div>
+      <div>ASP.NET Core MVC • EF Core • SQL Server</div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@RenderSection("Scripts", required: false)
+@await Html.PartialAsync("_FloatingContact")
+</body>
+</html>

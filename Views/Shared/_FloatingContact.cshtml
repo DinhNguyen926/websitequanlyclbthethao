@@ -1,0 +1,21 @@
+
+<div class="floating-stack">
+  <a class="floating-link" asp-controller="Events" asp-action="Index" asp-route-filter="upcoming" title="Sự kiện sắp diễn ra">
+    <span class="bubble"><i class="bi bi-calendar-event"></i></span>
+    <span class="meta"><strong>Sự kiện</strong><small>Danh sách hoạt động</small></span>
+  </a>
+  @if (User.IsInRole("Member"))
+  {
+    <a class="floating-link" asp-controller="Registrations" asp-action="MyEvents" title="Sự kiện của tôi">
+      <span class="bubble"><i class="bi bi-bookmark-check"></i></span>
+      <span class="meta"><strong>Của tôi</strong><small>Sự kiện đã đăng ký</small></span>
+    </a>
+  }
+  @if (User.IsInRole("Admin"))
+  {
+    <a class="floating-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" title="Admin dashboard">
+      <span class="bubble"><i class="bi bi-speedometer2"></i></span>
+      <span class="meta"><strong>Admin</strong><small>Bảng điều khiển</small></span>
+    </a>
+  }
+</div>

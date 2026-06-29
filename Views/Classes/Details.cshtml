@@ -1,0 +1,147 @@
+@model SportsClubMVC.Models.TrainingClass
+@{
+    ViewData["Title"] = "Chi tiết lớp tập";
+    bool isEnrolled = (bool)(ViewBag.IsEnrolled ?? false);
+    int enrolledCount = (int)(ViewBag.EnrolledCount ?? 0);
+    var occupancy = Model.Capacity > 0 ? (int)Math.Min(100, Math.Round((double)enrolledCount * 100 / Model.Capacity)) : 0;
+
+    string ClassImage()
+    {
+        var s = (Model.SportType ?? Model.Name ?? "").ToLowerInvariant();
+        if (s.Contains("yoga")) return "/images/classes/yoga.svg";
+        if (s.Contains("gym") || s.Contains("tăng cơ") || s.Contains("fitness")) return "/images/classes/gym.svg";
+        if (s.Contains("bóng đá") || s.Contains("football") || s.Contains("soccer")) return "/images/classes/football.svg";
+        if (s.Contains("bóng rổ") || s.Contains("basket")) return "/images/classes/basketball.svg";
+        if (s.Contains("cầu lông") || s.Contains("badminton")) return "/images/classes/badminton.svg";
+        return "/images/classes/default.svg";
+    }
+}
+
+<section class="page-banner mb-4">
+  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+    <div>
+      <span class="section-kicker"><i class="bi bi-people-fill"></i> Chi tiết lớp tập</span>
+      <h1 class="h2 mt-3 mb-1">@Model.Name</h1>
+      <p class="text-muted mb-0">@(string.IsNullOrWhiteSpace(Model.Description) ? "Lớp tập được tổ chức định kỳ cho thành viên câu lạc bộ." : Model.Description)</p>
+    </div>
+    <a class="btn btn-ghost" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Quay lại danh sách</a>
+  </div>
+</section>
+
+<div class="content-grid-2 align-items-start">
+  <div class="d-grid gap-4">
+    <div class="card overflow-hidden">
+      <img class="card-img-top img-cover" src="@ClassImage()" alt="@Model.Name" style="height:320px;" />
+      <div class="card-body">
+        <div class="metric-strip mb-4">
+          <div class="metric-chip">
+            <span class="label">Lịch học</span>
+            <span class="value">@Model.DayOfWeek</span>
+          </div>
+          <div class="metric-chip">
+            <span class="label">Bắt đầu</span>
+            <span class="value">@Model.StartTime.ToString(@"hh\:mm")</span>
+          </div>
+          <div class="metric-chip">
+            <span class="label">Thời lượng</span>
+            <span class="value">@Model.DurationMinutes phút</span>
+          </div>
+          <div class="metric-chip">
+            <span class="label">Sức chứa</span>
+            <span class="value">@enrolledCount / @Model.Capacity</span>
+          </div>
+        </div>
+
+        <div class="info-list">
+          <div class="info-row">
+            <div class="info-label"><i class="bi bi-tag me-1"></i>Loại hình</div>
+            <div class="info-value">@(Model.SportType ?? "-")</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label"><i class="bi bi-person-badge me-1"></i>Huấn luyện viên</div>
+            <div class="info-value">@(Model.Coach?.FullName ?? "-")</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label"><i class="bi bi-geo-alt me-1"></i>Sân / Phòng</div>
+            <div class="info-value">@(Model.Facility?.Name ?? "-")</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label"><i class="bi bi-cash-coin me-1"></i>Học phí</div>
+            <div class="info-value">@Model.FeeVnd.ToString("N0") đ</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label"><i class="bi bi-activity me-1"></i>Trạng thái</div>
+            <div class="info-value">@(Model.IsActive ? "Đang mở đăng ký" : "Tạm ngưng")</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="aside-card">
+      <h5>Điểm mạnh của chương trình</h5>
+      <ul class="bullet-list-clean">
+        <li><i class="bi bi-check2-circle"></i><span>Thông tin học phí, lịch học, HLV và cơ sở đều xuất hiện trong một màn hình gọn.</span></li>
+        <li><i class="bi bi-check2-circle"></i><span>Phù hợp với cách trình bày chương trình tập luyện của trung tâm fitness/gym.</span></li>
+        <li><i class="bi bi-check2-circle"></i><span>CTA đăng ký rõ ràng giúp người dùng vào lớp nhanh hơn.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="d-grid gap-4">
+    <div class="surface-card p-4 position-sticky" style="top:100px;">
+      <h5 class="mb-3">Tham gia lớp này</h5>
+      <p class="text-muted small mb-3">Đăng ký ngay để giữ chỗ trong lớp. Số lượng tham gia được giới hạn theo sức chứa.</p>
+
+      <div class="mb-3">
+        <div class="d-flex justify-content-between small mb-2">
+          <span class="text-muted">Tỷ lệ lấp đầy lớp</span>
+          <strong>@occupancy%</strong>
+        </div>
+        <div class="progress-soft"><span style="width:@occupancy%;"></span></div>
+      </div>
+
+      @if (!Model.IsActive)
+      {
+          <div class="alert alert-warning mb-0">Lớp hiện đang tạm ngưng mở đăng ký.</div>
+      }
+      else if (User.IsInRole("Member"))
+      {
+          if (isEnrolled)
+          {
+              <div class="alert alert-success">Bạn đã đăng ký lớp này.</div>
+              <a class="btn btn-primary w-100" asp-controller="ClassEnrollments" asp-action="MyClasses">Xem lớp của tôi</a>
+          }
+          else if (enrolledCount >= Model.Capacity)
+          {
+              <div class="alert alert-danger mb-0">Lớp đã đủ số lượng học viên.</div>
+          }
+          else
+          {
+              <form asp-controller="ClassEnrollments" asp-action="Enroll" method="post">
+                  @Html.AntiForgeryToken()
+                  <input type="hidden" name="classId" value="@Model.ClassId" />
+                  <button class="btn btn-primary w-100" type="submit"><i class="bi bi-person-plus me-1"></i>Đăng ký lớp</button>
+              </form>
+          }
+      }
+      else if (!User.Identity?.IsAuthenticated ?? true)
+      {
+          <div class="alert alert-info">Đăng nhập bằng tài khoản Member để đăng ký lớp tập.</div>
+          <a class="btn btn-primary w-100" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details","Classes",new{id=Model.ClassId})">Đăng nhập ngay</a>
+      }
+      else
+      {
+          <div class="alert alert-warning mb-0">Tài khoản hiện tại không thuộc vai trò Member.</div>
+      }
+    </div>
+
+    <div class="aside-card">
+      <h5>Ai nên tham gia</h5>
+      <ul class="bullet-list-clean">
+        <li><i class="bi bi-heart-pulse"></i><span>Người muốn theo lộ trình tập luyện đều đặn với lịch học cố định.</span></li>
+        <li><i class="bi bi-person-badge"></i><span>Thành viên cần môi trường có huấn luyện viên và cơ sở rõ ràng.</span></li>
+        <li><i class="bi bi-graph-up-arrow"></i><span>Trung tâm cần trình bày lớp học như danh mục dịch vụ chuyên nghiệp.</span></li>
+      </ul>
+    </div>
+  </div>
+</div>

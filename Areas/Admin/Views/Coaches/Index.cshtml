@@ -1,0 +1,66 @@
+@model List<SportsClubMVC.Models.Coach>
+@{
+    ViewData["Title"] = "Huấn luyện viên";
+}
+
+@section PageActions{
+  <div class="input-group admin-search">
+    <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-search"></i></span>
+    <input class="form-control" placeholder="Tìm HLV..." data-filter-target="tbl-coaches" />
+  </div>
+  <a class="btn btn-success" asp-action="Create"><i class="bi bi-plus-circle me-1"></i>Thêm HLV</a>
+}
+
+
+<div class="admin-overview">
+  <div class="overview-card">
+    <span class="k">Huấn luyện viên</span>
+    <span class="v">@Model.Count</span>
+    <span class="s">Nguồn lực đào tạo</span>
+  </div>
+  <div class="overview-card">
+    <span class="k">Mục tiêu thao tác</span>
+    <span class="v">Kiểm soát chuyên môn</span>
+    <span class="s">Coach management</span>
+  </div>
+  <div class="overview-card">
+    <span class="k">Trọng tâm vận hành</span>
+    <span class="v">Trạng thái hoạt động</span>
+    <span class="s">Blue / White admin UI</span>
+  </div>
+</div>
+<div class="panel admin-form-card">
+<div class="table-responsive">
+<table id="tbl-coaches" class="table table-striped align-middle table-modern mb-0">
+  <thead>
+    <tr>
+      <th>Họ tên</th>
+      <th>Chuyên môn</th>
+      <th>Điện thoại</th>
+      <th>Email</th>
+      <th>Trạng thái</th>
+      <th style="width:160px"></th>
+    </tr>
+  </thead>
+  <tbody>
+  @foreach (var c in Model)
+  {
+    <tr>
+      <td>@c.FullName</td>
+      <td>@(c.Specialty ?? "-")</td>
+      <td>@(c.Phone ?? "-")</td>
+      <td>@(c.Email ?? "-")</td>
+      <td>
+        @if (c.IsActive){<span class="badge bg-success">Đang hoạt động</span>}
+        else {<span class="badge bg-secondary">Tạm ngưng</span>}
+      </td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-soft" asp-action="Edit" asp-route-id="@c.CoachId"><i class="bi bi-pencil-square me-1"></i>Sửa</a>
+        <a class="btn btn-sm btn-soft" asp-action="Delete" asp-route-id="@c.CoachId"><i class="bi bi-trash me-1"></i>Xóa</a>
+      </td>
+    </tr>
+  }
+  </tbody>
+</table>
+</div>
+</div>

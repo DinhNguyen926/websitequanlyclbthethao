@@ -1,0 +1,21 @@
+@model SportsClubMVC.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Xóa thành viên";
+}
+
+<div class="panel admin-form-card">
+<h3>Xóa thành viên</h3>
+<p class="admin-form-intro">Biểu mẫu quản trị đã được làm lại theo phong cách dashboard doanh nghiệp: dễ đọc, rõ trường dữ liệu và thuận tiện thao tác.</p>
+<div class="alert alert-warning">
+  Bạn có chắc muốn xóa <b>@Model.UserName</b> (@Model.FullName) không?
+</div>
+
+<form asp-action="Delete" method="post">
+  @Html.AntiForgeryToken()
+  <input type="hidden" name="id" value="@Model.Id" />
+  <div class="form-action-row">
+<button class="btn btn-danger" type="submit">Xóa</button>
+    <a class="btn btn-secondary" asp-action="Index">Hủy</a>
+  </div>
+</form>
+</div>

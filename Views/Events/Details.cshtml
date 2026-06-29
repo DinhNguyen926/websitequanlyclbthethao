@@ -1,0 +1,115 @@
+@model SportsClubMVC.Models.ClubEvent
+@using SportsClubMVC.Models
+@{
+    ViewData["Title"] = "Chi tiết sự kiện";
+    var regCount = Model.Registrations.Count(r => r.Status == RegistrationStatus.Registered);
+    var isFull = regCount >= Model.MaxParticipants;
+    var occupancy = Model.MaxParticipants > 0 ? (int)Math.Min(100, Math.Round((double)regCount * 100 / Model.MaxParticipants)) : 0;
+}
+
+<section class="page-banner mb-4">
+  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+    <div>
+      <span class="section-kicker"><i class="bi bi-calendar2-heart"></i> Thông tin sự kiện</span>
+      <h1 class="h2 mt-3 mb-1">@Model.Name</h1>
+      <p class="text-muted mb-0">@(string.IsNullOrWhiteSpace(Model.Description) ? "Sự kiện thể thao dành cho thành viên câu lạc bộ." : Model.Description)</p>
+    </div>
+    <a class="btn btn-ghost" asp-action="Index" asp-route-filter="upcoming"><i class="bi bi-arrow-left me-1"></i>Quay lại danh sách</a>
+  </div>
+</section>
+
+<div class="content-grid-2 align-items-start">
+  <div class="d-grid gap-4">
+    <div class="card overflow-hidden">
+      <img class="card-img-top img-cover" src="@(!string.IsNullOrWhiteSpace(Model.ImageUrl) ? Model.ImageUrl : "/images/events/event01.png")" alt="@Model.Name" style="height:340px;" />
+      <div class="card-body">
+        <div class="metric-strip mb-4">
+          <div class="metric-chip">
+            <span class="label">Ngày diễn ra</span>
+            <span class="value">@Model.EventDate.ToString("dd/MM/yyyy")</span>
+          </div>
+          <div class="metric-chip">
+            <span class="label">Bắt đầu</span>
+            <span class="value">@Model.StartTime.ToString(@"hh\:mm")</span>
+          </div>
+          <div class="metric-chip">
+            <span class="label">Địa điểm</span>
+            <span class="value">@Model.Location</span>
+          </div>
+          <div class="metric-chip">
+            <span class="label">Đăng ký</span>
+            <span class="value">@regCount / @Model.MaxParticipants</span>
+          </div>
+        </div>
+
+        <div class="info-list">
+          <div class="info-row">
+            <div class="info-label"><i class="bi bi-card-text me-1"></i>Mô tả</div>
+            <div class="info-value">@(string.IsNullOrWhiteSpace(Model.Description) ? "-" : Model.Description)</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label"><i class="bi bi-cash-coin me-1"></i>Phí tham gia</div>
+            <div class="info-value">@Model.FeeVnd.ToString("N0") VNĐ</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label"><i class="bi bi-info-circle me-1"></i>Chính sách hủy</div>
+            <div class="info-value">Có thể hủy khi còn ít nhất 1 ngày trước sự kiện</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="aside-card">
+      <h5>Điểm nhấn trải nghiệm</h5>
+      <ul class="bullet-list-clean">
+        <li><i class="bi bi-check2-circle"></i><span>Thông tin chính được gom vào các chip để đọc nhanh trên cả desktop và mobile.</span></li>
+        <li><i class="bi bi-check2-circle"></i><span>Khối CTA đăng ký được tách riêng để người dùng thao tác trực tiếp mà không bị rối.</span></li>
+        <li><i class="bi bi-check2-circle"></i><span>Giao diện phù hợp cho web trung tâm thể thao hoặc landing page sự kiện nội bộ.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="d-grid gap-4">
+    <div class="surface-card p-4 position-sticky" style="top:100px;">
+      <h5 class="mb-3">Đăng ký tham gia</h5>
+      <p class="text-muted small mb-3">Giữ chỗ ngay trong sự kiện này và theo dõi lại trong danh sách sự kiện của tôi.</p>
+
+      <div class="mb-3">
+        <div class="d-flex justify-content-between small mb-2">
+          <span class="text-muted">Mức lấp đầy</span>
+          <strong>@occupancy%</strong>
+        </div>
+        <div class="progress-soft"><span style="width:@occupancy%;"></span></div>
+      </div>
+
+      @if (User.IsInRole("Member"))
+      {
+        <form asp-controller="Registrations" asp-action="Register" method="post">
+          @Html.AntiForgeryToken()
+          <input type="hidden" name="eventId" value="@Model.EventId" />
+          <button class="btn btn-primary w-100" type="submit" @(isFull ? "disabled" : "")>
+            <i class="bi bi-check2-circle me-1"></i>@(isFull ? "Sự kiện đã đủ chỗ" : "Đăng ký tham gia")
+          </button>
+        </form>
+      }
+      else if (!User.Identity?.IsAuthenticated ?? true)
+      {
+        <div class="alert alert-info">Đăng nhập bằng tài khoản Member để tham gia sự kiện.</div>
+        <a class="btn btn-primary w-100" asp-controller="Account" asp-action="Login"><i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập để đăng ký</a>
+      }
+      else
+      {
+        <div class="alert alert-warning mb-0">Tài khoản hiện tại không thuộc vai trò Member.</div>
+      }
+    </div>
+
+    <div class="aside-card">
+      <h5>Phù hợp cho</h5>
+      <ul class="bullet-list-clean">
+        <li><i class="bi bi-people"></i><span>Thành viên muốn theo dõi lịch hoạt động và giữ chỗ nhanh.</span></li>
+        <li><i class="bi bi-trophy"></i><span>Các sự kiện phong trào, workshop hoặc giải đấu nội bộ.</span></li>
+        <li><i class="bi bi-building"></i><span>Trung tâm thể thao, CLB trường học hoặc mô hình gym cộng đồng.</span></li>
+      </ul>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,85 @@
+@model List<SportsClubMVC.Models.ClassEnrollment>
+@{
+    ViewData["Title"] = "Đăng ký lớp";
+    var classes = ViewBag.Classes as List<SportsClubMVC.Models.TrainingClass> ?? new();
+    int? classId = ViewBag.ClassId as int?;
+}
+
+@section PageActions{
+  <div class="input-group admin-search">
+    <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-search"></i></span>
+    <input class="form-control" placeholder="Tìm thành viên/lớp..." data-filter-target="tbl-enrolls" />
+  </div>
+}
+
+<div class="panel admin-form-card mb-3">
+<form method="get" class="row g-2">
+  <div class="col-md-6">
+    <select class="form-select" name="classId">
+      <option value="">-- Tất cả lớp --</option>
+      @foreach (var c in classes)
+      {
+        <option value="@c.ClassId" selected="@(classId.HasValue && classId.Value == c.ClassId ? "selected" : null)">@c.Name</option>
+      }
+    </select>
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-primary w-100" type="submit"><i class="bi bi-funnel me-1"></i>Lọc</button>
+  </div>
+</form>
+</div>
+
+
+<div class="admin-overview">
+  <div class="overview-card">
+    <span class="k">Đăng ký lớp</span>
+    <span class="v">@Model.Count</span>
+    <span class="s">Theo dõi học viên</span>
+  </div>
+  <div class="overview-card">
+    <span class="k">Mục tiêu thao tác</span>
+    <span class="v">Kiểm tra lớp tham gia</span>
+    <span class="s">Enrollment ops</span>
+  </div>
+  <div class="overview-card">
+    <span class="k">Trọng tâm vận hành</span>
+    <span class="v">Lọc và rà soát</span>
+    <span class="s">Blue / White admin UI</span>
+  </div>
+</div>
+<div class="panel admin-form-card">
+<div class="table-responsive">
+<table id="tbl-enrolls" class="table table-striped align-middle table-modern mb-0">
+  <thead>
+    <tr>
+      <th>Thành viên</th>
+      <th>Lớp</th>
+      <th>Trạng thái</th>
+      <th>Thời gian đăng ký</th>
+    </tr>
+  </thead>
+  <tbody>
+  @foreach (var e in Model)
+  {
+    <tr>
+      <td>
+        <div>@(e.Member?.FullName ?? e.Member?.UserName ?? "-")</div>
+        <div class="small text-muted">@e.Member?.Email</div>
+      </td>
+      <td>
+        <div>@(e.Class?.Name ?? "-")</div>
+        <div class="small text-muted">@e.Class?.DayOfWeek @e.Class?.StartTime.ToString(@"hh\:mm")</div>
+      </td>
+      <td>
+        @if (e.Status == SportsClubMVC.Models.EnrollmentStatus.Enrolled)
+        { <span class="badge bg-success">Đang tham gia</span> }
+        else
+        { <span class="badge bg-secondary">Đã hủy</span> }
+      </td>
+      <td>@e.EnrolledAt.ToString("dd/MM/yyyy HH:mm")</td>
+    </tr>
+  }
+  </tbody>
+</table>
+</div>
+</div>
